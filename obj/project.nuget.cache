@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "dgSpecHash": "o6FO/22Tr8Q=",
+  "success": true,
+  "projectFilePath": "D:\\AI编程\\UpdateLogAuditTool\\UpdateLogAuditTool\\UpdateLogAuditTool.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\cmit\\.nuget\\packages\\microsoft.sharepointonline.csom\\16.1.25814.12000\\microsoft.sharepointonline.csom.16.1.25814.12000.nupkg.sha512",
+    "C:\\Users\\cmit\\.nuget\\packages\\newtonsoft.json\\13.0.3\\newtonsoft.json.13.0.3.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1603",
+      "level": "Warning",
+      "message": "UpdateLogAuditTool 依赖于 Microsoft.SharePointOnline.CSOM (>= 16.1.25729.12000)，但没有找到 Microsoft.SharePointOnline.CSOM 16.1.25729.12000。已改为解析 Microsoft.SharePointOnline.CSOM 16.1.25814.12000。",
+      "projectPath": "D:\\AI编程\\UpdateLogAuditTool\\UpdateLogAuditTool\\UpdateLogAuditTool.csproj",
+      "warningLevel": 1,
+      "filePath": "D:\\AI编程\\UpdateLogAuditTool\\UpdateLogAuditTool\\UpdateLogAuditTool.csproj",
+      "libraryId": "Microsoft.SharePointOnline.CSOM",
+      "targetGraphs": [
+        "net8.0"
+      ]
+    }
+  ]
+}

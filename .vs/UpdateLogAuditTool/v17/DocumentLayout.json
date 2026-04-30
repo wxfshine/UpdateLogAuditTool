@@ -1,0 +1,197 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\updatelogaudittool.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:updatelogaudittool.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\models\\audittoolconfig.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:models\\audittoolconfig.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\helpers\\confighelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:helpers\\confighelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\helpers\\loghelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:helpers\\loghelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\helpers\\encryptionhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:helpers\\encryptionhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\helpers\\exceptionhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:helpers\\exceptionhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\dataaccess\\sharepointhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:dataaccess\\sharepointhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|d:\\ai\u7F16\u7A0B\\updatelogaudittool\\updatelogaudittool\\resources\\audittoolconfig.config.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{2DF0F49B-1911-4BA4-BB55-046AAADE325D}|UpdateLogAuditTool.csproj|solutionrelative:resources\\audittoolconfig.config.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 9,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{75188d03-9892-4ae2-abf1-207126247ce5}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{75188d03-9892-4ae2-abf1-207126247ce5}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ExceptionHelper.cs",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\ExceptionHelper.cs",
+              "RelativeDocumentMoniker": "Helpers\\ExceptionHelper.cs",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\ExceptionHelper.cs",
+              "RelativeToolTip": "Helpers\\ExceptionHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwv08AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-30T09:02:25.078Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "EncryptionHelper.cs",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\EncryptionHelper.cs",
+              "RelativeDocumentMoniker": "Helpers\\EncryptionHelper.cs",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\EncryptionHelper.cs",
+              "RelativeToolTip": "Helpers\\EncryptionHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwv0EAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-30T09:02:15.635Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "LogHelper.cs",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\LogHelper.cs",
+              "RelativeDocumentMoniker": "Helpers\\LogHelper.cs",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\LogHelper.cs",
+              "RelativeToolTip": "Helpers\\LogHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwv1wAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-30T09:01:56.309Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-30T08:26:04.598Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "AuditToolConfig.config.json",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\resources\\AuditToolConfig.config.json",
+              "RelativeDocumentMoniker": "resources\\AuditToolConfig.config.json",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\resources\\AuditToolConfig.config.json",
+              "RelativeToolTip": "resources\\AuditToolConfig.config.json",
+              "ViewState": "AgIAADoAAAAAAAAAAABAwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-04-30T09:03:24.433Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "SharePointHelper.cs",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\DataAccess\\SharePointHelper.cs",
+              "RelativeDocumentMoniker": "DataAccess\\SharePointHelper.cs",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\DataAccess\\SharePointHelper.cs",
+              "RelativeToolTip": "DataAccess\\SharePointHelper.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAABIwEABAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-30T09:03:07.554Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ConfigHelper.cs",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\ConfigHelper.cs",
+              "RelativeDocumentMoniker": "Helpers\\ConfigHelper.cs",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Helpers\\ConfigHelper.cs",
+              "RelativeToolTip": "Helpers\\ConfigHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwv34AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-30T09:01:44.137Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AuditToolConfig.cs",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Models\\AuditToolConfig.cs",
+              "RelativeDocumentMoniker": "Models\\AuditToolConfig.cs",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\Models\\AuditToolConfig.cs",
+              "RelativeToolTip": "Models\\AuditToolConfig.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwv1oAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-30T09:01:32.267Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "UpdateLogAuditTool",
+              "DocumentMoniker": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\UpdateLogAuditTool.csproj",
+              "RelativeDocumentMoniker": "UpdateLogAuditTool.csproj",
+              "ToolTip": "D:\\AI\u7F16\u7A0B\\UpdateLogAuditTool\\UpdateLogAuditTool\\UpdateLogAuditTool.csproj",
+              "RelativeToolTip": "UpdateLogAuditTool.csproj",
+              "ViewState": "AgIAAAoAAAAAAAAAAABAwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-04-30T09:01:22.785Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

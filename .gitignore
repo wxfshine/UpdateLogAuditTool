@@ -1,0 +1,13 @@
+# Visual Studio 缓存文件
+.vs/
+# 编译生成的文件
+bin/
+obj/
+# 日志文件
+C:\UpdateLogAudit\Logs/
+# 配置文件（可选，若担心敏感信息泄露）
+AuditToolConfig.config.json
+# 其他冗余文件
+*.suo
+*.user
+*.sln.docstates

@@ -1,0 +1,60 @@
+{
+  "SharePointLocations": [
+    {
+      "OwnerName": "LiuQing",
+      "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/刘青"
+    },
+    {
+      "OwnerName": "ZhouLiming",
+      "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/周立明"
+    },
+    {
+      "OwnerName": "RuXiaolong",
+      "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/芮晓龙"
+    },
+    {
+      "OwnerName": "AuditResult",
+      "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/版本管理/更新版本管理日志"
+    }
+  ],
+  "WindowsCredential": {
+    "UseWindowsCredential": true,
+    "WindowsCredentialName": "sp.cmgos.com"
+  },
+  "Logging": {
+    "BasePath": "C:\\UpdateLogAudit\\Logs",
+    "RetentionDays": 365
+  },
+  "Encryption": {
+    "Key": "Replace-With-Your-AES-Key-Seed",
+    "IV": "Replace-With-Your-AES-IV-Seed"
+  },
+  "HeartbeatConfig": {
+    "PollingInterval": 60,
+    "RetryCount": 2,
+    "RetryInterval": 5
+  },
+  "UpdateCycleConfig": {
+    "StartDay": 25,
+    "EndDay": 5,
+    "LinkNames": "环境搭建确认,环境操作授权,新版包上传,新版包授权,回归执行"
+  },
+  "EmailConfig": {
+    "SmtpServer": "smtp.enterprise.com",
+    "SmtpPort": 465,
+    "UserName": "EncryptedEmailUserName",
+    "Password": "EncryptedEmailPassword",
+    "HeartbeatRecipients": "projectmanager@enterprise.com",
+    "MissingRecipients": "operator1@enterprise.com,operator2@enterprise.com,projectmanager@enterprise.com",
+    "AuditRecipients": "projectmanager@enterprise.com"
+  },
+  "LogFieldConfig": {
+    "RequiredFields": "更新模块,更新人,更新时间,更新内容,新版包标识,成功/失败信息",
+    "TimeFormat": "yyyy-MM-dd HH:mm:ss",
+    "HashFieldName": "日志哈希值"
+  }
+}

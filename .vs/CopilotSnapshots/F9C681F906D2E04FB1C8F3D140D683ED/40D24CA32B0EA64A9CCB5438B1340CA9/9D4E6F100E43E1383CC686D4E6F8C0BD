@@ -1,0 +1,41 @@
+﻿{
+  "SharePointConfig": {
+    // 4��ͬ�¶�Ӧ��SharePoint��־�鼯����ַ���ֱ��Ӧ4λͬ�´�����ݵ�·����
+    "ColleagueSharePointPaths": {
+      "LiuQing": "https://cmgos.sharepoint.cn/sites/RD/Shared Documents/17.B�������Ͳ�����ʷ״̬/����", // ͬ��1��SharePoint���ݵ�ַ
+      "ZhouLiming": "https://cmgos.sharepoint.cn/sites/RD/Shared Documents/17.B�������Ͳ�����ʷ״̬/������", // ͬ��2��SharePoint���ݵ�ַ
+      "RuXiaolong": "https://cmgos.sharepoint.cn/sites/RD/Shared Documents/17.B�������Ͳ�����ʷ״̬/��С��" // ͬ��3��SharePoint���ݵ�ַ
+    },
+    "AuditResultFolderPath": "https://cmgos.sharepoint.cn/sites/RD/Shared Documents/17.B�������Ͳ�����ʷ״̬/������/���汾������־", // ��ƽ��ͳһ�ϴ���ַ
+    "UseWindowsCredential": true, // �Ƿ�ʹ��Windowsƾ�ݣ����ã�
+    "WindowsCredentialName": "sp.cmgos.com" // Windowsƾ�����ƣ���Ӧ�����õ�ƾ�ݣ�
+  },
+  "HeartbeatConfig": {
+    "PollingInterval": 60, // ��ѯƵ�ʣ����ӣ���Ĭ��60����
+    "RetryCount": 2, // �������Դ�����Ĭ��2��
+    "RetryInterval": 5 // �������Լ������ӣ���Ĭ��5����
+  },
+  "UpdateCycleConfig": {
+    "StartDay": 25, // �¶ȸ������ڿ�ʼ�գ�Ĭ��25��
+    "EndDay": 5, // �¶ȸ������ڽ����գ�Ĭ�ϴ���5��
+    "LinkNames": "�����������,����������Ȩ,���°��ϴ�,���°���Ȩ,����ִ��" // �ز黷���嵥
+  },
+  "EmailConfig": {
+    "SmtpServer": "smtp.enterprise.com", // ��ҵSMTP��������ַ
+    "SmtpPort": 465, // SMTP�˿ڣ�SSL����Ĭ��465��
+    "UserName": "���ܺ���ʼ��˺�", // ���������ʼ����˺ţ�����ܣ�
+    "Password": "���ܺ���ʼ�����", // �ʼ��˺����루����ܣ�
+    "HeartbeatRecipients": "projectmanager@enterprise.com", // �����쳣�����ˣ���Ŀ�����
+    "MissingRecipients": "operator1@enterprise.com,operator2@enterprise.com,projectmanager@enterprise.com", // ��־ȱʧ�����ˣ���Ӧͬ��+��Ŀ�����
+    "AuditRecipients": "projectmanager@enterprise.com" // ��ƽ�������ˣ���Ŀ�����
+  },
+  "LogConfig": {
+    "LocalLogPath": "https://cmgos.sharepoint.cn/sites/RD/Shared Documents/17.B�������Ͳ�����ʷ״̬/������/���汾������־", // ������־�洢·��
+    "RetainDays": 1800 // ��־���������Ĭ��1800�죨Լ5�꣩
+  },
+  "LogFieldConfig": {
+    "RequiredFields": "��������,������,����ʱ��,�������,���°���ʶ,����/������Ϣ", // ��־�����ֶ�
+    "TimeFormat": "yyyy-MM-dd HH:mm:ss", // ����ʱ���ʽ
+    "HashFieldName": "��־��ϣֵ" // ��־��ϣֵ�ֶ��������ڴ۸�У�飩
+  }
+}

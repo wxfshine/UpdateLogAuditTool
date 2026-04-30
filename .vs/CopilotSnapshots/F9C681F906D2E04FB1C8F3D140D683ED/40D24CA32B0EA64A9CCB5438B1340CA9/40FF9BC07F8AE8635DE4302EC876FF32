@@ -1,0 +1,314 @@
+﻿using System.Net;
+using System.Runtime.InteropServices;
+using System.Text;
+using Microsoft.SharePoint.Client;
+using UpdateLogAuditTool.Helpers;
+using UpdateLogAuditTool.Models;
+using SharePointFile = Microsoft.SharePoint.Client.File;
+
+namespace UpdateLogAuditTool.DataAccess;
+
+public sealed class SharePointHelper
+{
+    private readonly ConfigHelper _configHelper;
+    private readonly LogHelper _logHelper;
+    private readonly ExceptionHelper _exceptionHelper;
+    private readonly AuditToolConfig _config;
+
+    public SharePointHelper(ConfigHelper configHelper, LogHelper logHelper, ExceptionHelper exceptionHelper)
+    {
+        _configHelper = configHelper;
+        _logHelper = logHelper;
+        _exceptionHelper = exceptionHelper;
+        _config = _configHelper.GetConfig();
+    }
+
+    public IReadOnlyList<SharePointLogFileInfo> GetLogFiles(string folderPath)
+    {
+        try
+        {
+            var target = ResolveTarget(folderPath);
+            using var context = CreateClientContext(target.Location.SiteUrl);
+            var folder = context.Web.GetFolderByServerRelativeUrl(target.ServerRelativePath);
+            context.Load(folder);
+            context.Load(folder.Files, files => files.Include(
+                file => file.Name,
+                file => file.ServerRelativeUrl,
+                file => file.Length,
+                file => file.TimeLastModified));
+            context.ExecuteQuery();
+
+            var result = folder.Files
+                .Select(file => new SharePointLogFileInfo
+                {
+                    Name = file.Name,
+                    ServerRelativeUrl = file.ServerRelativeUrl,
+                    Length = file.Length,
+                    TimeLastModified = file.TimeLastModified
+                })
+                .OrderByDescending(file => file.TimeLastModified)
+                .ToList();
+
+            _logHelper.LogAudit("GetLogFiles", $"Folder={target.ServerRelativePath}; Count={result.Count}", source: nameof(SharePointHelper));
+            return result;
+        }
+        catch (Exception exception)
+        {
+            throw _exceptionHelper.CreateWrappedException(exception, $"获取 SharePoint 日志文件列表[{folderPath}]");
+        }
+    }
+
+    public string ReadLogContent(string filePath)
+    {
+        try
+        {
+            var target = ResolveTarget(filePath);
+            using var context = CreateClientContext(target.Location.SiteUrl);
+            var file = context.Web.GetFileByServerRelativeUrl(target.ServerRelativePath);
+            var streamResult = file.OpenBinaryStream();
+            context.Load(file, currentFile => currentFile.Name, currentFile => currentFile.ServerRelativeUrl);
+            context.ExecuteQuery();
+
+            using var reader = new StreamReader(streamResult.Value, Encoding.UTF8, true);
+            var content = reader.ReadToEnd();
+
+            _logHelper.LogAudit("ReadLogContent", $"File={target.ServerRelativePath}", source: nameof(SharePointHelper));
+            return content;
+        }
+        catch (Exception exception)
+        {
+            throw _exceptionHelper.CreateWrappedException(exception, $"读取 SharePoint 日志内容[{filePath}]");
+        }
+    }
+
+    public bool CheckPermission(string folderPath, string permissionType)
+    {
+        try
+        {
+            var target = ResolveTarget(folderPath);
+            using var context = CreateClientContext(target.Location.SiteUrl);
+            var folder = context.Web.GetFolderByServerRelativeUrl(target.ServerRelativePath);
+            var listItem = folder.ListItemAllFields;
+            context.Load(listItem, item => item.EffectiveBasePermissions);
+            context.ExecuteQuery();
+
+            var permissionKind = MapPermission(permissionType);
+            var hasPermission = listItem.EffectiveBasePermissions.Has(permissionKind);
+
+            _logHelper.LogAudit(
+                "CheckPermission",
+                $"Folder={target.ServerRelativePath}; Permission={permissionType}; Result={hasPermission}",
+                source: nameof(SharePointHelper));
+
+            return hasPermission;
+        }
+        catch (Exception exception)
+        {
+            throw _exceptionHelper.CreateWrappedException(exception, $"校验 SharePoint 权限[{folderPath}]");
+        }
+    }
+
+    private ClientContext CreateClientContext(string siteUrl)
+    {
+        ValidateHttps(siteUrl);
+
+        var context = new ClientContext(siteUrl)
+        {
+            AuthenticationMode = ClientAuthenticationMode.Default,
+            Credentials = ResolveCredentials()
+        };
+
+        context.ExecutingWebRequest += (_, args) =>
+        {
+            args.WebRequestExecutor.WebRequest.PreAuthenticate = true;
+            args.WebRequestExecutor.WebRequest.Credentials = ResolveCredentials();
+        };
+
+        return context;
+    }
+
+    private ICredentials ResolveCredentials()
+    {
+        if (!_config.WindowsCredential.UseWindowsCredential)
+        {
+            return CredentialCache.DefaultNetworkCredentials;
+        }
+
+        var credentialName = _config.WindowsCredential.WindowsCredentialName;
+        if (string.IsNullOrWhiteSpace(credentialName))
+        {
+            throw new InvalidOperationException("WindowsCredentialName 未在配置文件中设置。");
+        }
+
+        var credential = WindowsCredentialReader.Read(credentialName);
+        return credential.ToNetworkCredential();
+    }
+
+    private ResolvedSharePointTarget ResolveTarget(string inputPath)
+    {
+        if (string.IsNullOrWhiteSpace(inputPath))
+        {
+            throw new ArgumentException("SharePoint 路径不能为空。", nameof(inputPath));
+        }
+
+        var matchedByOwner = _config.SharePointLocations.FirstOrDefault(location =>
+            string.Equals(location.OwnerName, inputPath, StringComparison.OrdinalIgnoreCase));
+
+        if (matchedByOwner is not null)
+        {
+            return new ResolvedSharePointTarget(matchedByOwner, NormalizeServerRelativePath(matchedByOwner.SiteUrl, matchedByOwner.LogFolderPath));
+        }
+
+        if (Uri.TryCreate(inputPath, UriKind.Absolute, out var absoluteUri))
+        {
+            ValidateHttps(absoluteUri.ToString());
+            var matchedLocation = _config.SharePointLocations.FirstOrDefault(location =>
+                inputPath.StartsWith(location.SiteUrl, StringComparison.OrdinalIgnoreCase))
+                ?? _config.SharePointLocations.FirstOrDefault(location =>
+                    Uri.TryCreate(location.SiteUrl, UriKind.Absolute, out var siteUri)
+                    && string.Equals(siteUri.Host, absoluteUri.Host, StringComparison.OrdinalIgnoreCase));
+
+            if (matchedLocation is null)
+            {
+                throw new InvalidOperationException($"未在配置中找到与路径匹配的 SharePoint 站点：{inputPath}");
+            }
+
+            return new ResolvedSharePointTarget(matchedLocation, absoluteUri.AbsolutePath);
+        }
+
+        var relativeMatch = _config.SharePointLocations.FirstOrDefault(location =>
+            string.Equals(NormalizeServerRelativePath(location.SiteUrl, location.LogFolderPath), NormalizeServerRelativePath(location.SiteUrl, inputPath), StringComparison.OrdinalIgnoreCase)
+            || NormalizeServerRelativePath(location.SiteUrl, inputPath).StartsWith(NormalizeServerRelativePath(location.SiteUrl, location.LogFolderPath), StringComparison.OrdinalIgnoreCase));
+
+        if (relativeMatch is null)
+        {
+            throw new InvalidOperationException($"未在配置中找到与路径匹配的 SharePoint 目录：{inputPath}");
+        }
+
+        return new ResolvedSharePointTarget(relativeMatch, NormalizeServerRelativePath(relativeMatch.SiteUrl, inputPath));
+    }
+
+    private static string NormalizeServerRelativePath(string siteUrl, string path)
+    {
+        if (Uri.TryCreate(path, UriKind.Absolute, out var absoluteUri))
+        {
+            return absoluteUri.AbsolutePath;
+        }
+
+        var siteUri = new Uri(siteUrl);
+        var siteBasePath = siteUri.AbsolutePath.TrimEnd('/');
+        var trimmedPath = path.Trim();
+
+        if (trimmedPath.StartsWith('/'))
+        {
+            return trimmedPath;
+        }
+
+        return string.IsNullOrWhiteSpace(siteBasePath)
+            ? $"/{trimmedPath.TrimStart('/')}"
+            : $"{siteBasePath}/{trimmedPath.TrimStart('/')}";
+    }
+
+    private static PermissionKind MapPermission(string permissionType)
+    {
+        return permissionType.Trim().ToLowerInvariant() switch
+        {
+            "read" or "view" => PermissionKind.ViewListItems,
+            "open" => PermissionKind.Open,
+            "add" or "create" => PermissionKind.AddListItems,
+            "edit" or "update" or "write" => PermissionKind.EditListItems,
+            "delete" => PermissionKind.DeleteListItems,
+            "approve" => PermissionKind.ApproveItems,
+            "fullcontrol" or "fullmask" or "admin" => PermissionKind.FullMask,
+            _ => throw new ArgumentOutOfRangeException(nameof(permissionType), $"不支持的权限类型：{permissionType}")
+        };
+    }
+
+    private static void ValidateHttps(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"SharePoint 地址必须使用 HTTPS：{url}");
+        }
+    }
+
+    private sealed record ResolvedSharePointTarget(SharePointLocationConfig Location, string ServerRelativePath);
+}
+
+internal static class WindowsCredentialReader
+{
+    private const int GenericCredentialType = 1;
+    private const int DomainPasswordCredentialType = 2;
+
+    public static WindowsCredentialInfo Read(string targetName)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            throw new PlatformNotSupportedException("Windows 凭据读取仅支持 Windows 平台。");
+        }
+
+        IntPtr credentialPointer = IntPtr.Zero;
+        try
+        {
+            if (!CredRead(targetName, GenericCredentialType, 0, out credentialPointer)
+                && !CredRead(targetName, DomainPasswordCredentialType, 0, out credentialPointer))
+            {
+                throw new InvalidOperationException($"未找到名称为 {targetName} 的 Windows 凭据。");
+            }
+
+            var nativeCredential = Marshal.PtrToStructure<NativeCredential>(credentialPointer);
+            var password = nativeCredential.CredentialBlobSize > 0
+                ? Marshal.PtrToStringUni(nativeCredential.CredentialBlob, (int)nativeCredential.CredentialBlobSize / 2) ?? string.Empty
+                : string.Empty;
+
+            var userName = nativeCredential.UserName ?? string.Empty;
+            var domain = default(string);
+            if (userName.Contains('\\', StringComparison.Ordinal))
+            {
+                var parts = userName.Split('\\', 2, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length == 2)
+                {
+                    domain = parts[0];
+                    userName = parts[1];
+                }
+            }
+
+            return new WindowsCredentialInfo
+            {
+                UserName = userName,
+                Password = password,
+                Domain = domain
+            };
+        }
+        finally
+        {
+            if (credentialPointer != IntPtr.Zero)
+            {
+                CredFree(credentialPointer);
+            }
+        }
+    }
+
+    [DllImport("advapi32", CharSet = CharSet.Unicode, EntryPoint = "CredReadW", SetLastError = true)]
+    private static extern bool CredRead(string target, int type, int reservedFlag, out IntPtr credentialPtr);
+
+    [DllImport("advapi32", SetLastError = true)]
+    private static extern void CredFree(IntPtr credentialPtr);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct NativeCredential
+    {
+        public int Flags;
+        public int Type;
+        public string? TargetName;
+        public string? Comment;
+        public long LastWritten;
+        public int CredentialBlobSize;
+        public IntPtr CredentialBlob;
+        public int Persist;
+        public int AttributeCount;
+        public IntPtr Attributes;
+        public string? TargetAlias;
+        public string? UserName;
+    }
+}
