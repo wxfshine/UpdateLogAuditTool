@@ -1,24 +1,24 @@
-{
+﻿{
   "SharePointLocations": [
     {
       "OwnerName": "LiuQing",
       "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
-      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/刘青"
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/刘晴"
     },
     {
       "OwnerName": "ZhouLiming",
       "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
-      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/周立明"
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/周利明"
     },
     {
       "OwnerName": "RuXiaolong",
       "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
-      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/芮晓龙"
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/茹晓龙"
     },
     {
       "OwnerName": "AuditResult",
       "SiteUrl": "https://cmgos.sharepoint.cn/sites/RD",
-      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/版本管理/更新版本管理日志"
+      "LogFolderPath": "/sites/RD/Shared Documents/17.B版本管理与测试历史状态/王晓峰/各脚本联调日志"
     }
   ],
   "WindowsCredential": {
@@ -27,11 +27,12 @@
   },
   "Logging": {
     "BasePath": "C:\\UpdateLogAudit\\Logs",
+    "TempPath": "C:\\UpdateLogAudit\\Temp",
     "RetentionDays": 365
   },
   "Encryption": {
-    "Key": "Replace-With-Your-AES-Key-Seed",
-    "IV": "Replace-With-Your-AES-IV-Seed"
+    "Key": "A9vQ7mL2xWc8pR4nT1kH6sJ3uF0zY5dBqN8eV2tM9gC=",
+    "IV": "P4xK9sD1wN7qH3mT8vB2cL6rF0yJ5uZgQ1aE7nR4kVw="
   },
   "HeartbeatConfig": {
     "PollingInterval": 60,
@@ -48,13 +49,33 @@
     "SmtpPort": 465,
     "UserName": "EncryptedEmailUserName",
     "Password": "EncryptedEmailPassword",
+    "FromAddress": "noreply@enterprise.com",
     "HeartbeatRecipients": "projectmanager@enterprise.com",
     "MissingRecipients": "operator1@enterprise.com,operator2@enterprise.com,projectmanager@enterprise.com",
-    "AuditRecipients": "projectmanager@enterprise.com"
+    "AuditRecipients": "projectmanager@enterprise.com",
+    "EnableSsl": true,
+    "UseDefaultCredentials": false,
+    "RetryIntervalMinutes": 15,
+    "MaxRetryCount": 3
   },
   "LogFieldConfig": {
     "RequiredFields": "更新模块,更新人,更新时间,更新内容,新版包标识,成功/失败信息",
     "TimeFormat": "yyyy-MM-dd HH:mm:ss",
     "HashFieldName": "日志哈希值"
+  },
+  "AuditOptions": {
+    "ResultOwnerName": "AuditResult",
+    "AbnormalKeywords": "失败,异常,error,timeout,denied",
+    "UploadRetryMinutes": 30,
+    "UploadRetryCount": 3,
+    "DailyReportFileNamePattern": "AuditDailyReport_{0:yyyyMMdd}.txt",
+    "MonthlyReportFileNamePattern": "AuditMonthlyReport_{0:yyyyMM}.txt"
+  },
+  "ApplicationOptions": {
+    "ConfigAutoReload": true,
+    "LogParseIntervalMinutes": 30,
+    "MissingCheckIntervalMinutes": 60,
+    "AuditIntervalMinutes": 60,
+    "ReportIntervalMinutes": 120
   }
 }

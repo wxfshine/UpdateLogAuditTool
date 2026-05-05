@@ -1,26 +1,25 @@
-using System.Net;
+Ôªøusing System.Net;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.SharePoint.Client;
+using UpdateLogAuditTool.Abstractions;
 using UpdateLogAuditTool.Helpers;
 using UpdateLogAuditTool.Models;
 
 namespace UpdateLogAuditTool.DataAccess;
 
-public sealed class SharePointHelper
+public sealed class SharePointHelper : ISharePointHelper
 {
-    private readonly ConfigHelper _configHelper;
-    private readonly LogHelper _logHelper;
-    private readonly ExceptionHelper _exceptionHelper;
-    private readonly AuditToolConfig _config;
+    private readonly IConfigHelper _configHelper;
+    private readonly ILogHelper _logHelper;
+    private readonly IExceptionHelper _exceptionHelper;
     private ICredentials? _cachedCredentials;
 
-    public SharePointHelper(ConfigHelper configHelper, LogHelper logHelper, ExceptionHelper exceptionHelper)
+    public SharePointHelper(IConfigHelper configHelper, ILogHelper logHelper, IExceptionHelper exceptionHelper)
     {
         _configHelper = configHelper;
         _logHelper = logHelper;
         _exceptionHelper = exceptionHelper;
-        _config = _configHelper.GetConfig();
     }
 
     public IReadOnlyList<SharePointLogFileInfo> GetLogFiles(string folderPath)
@@ -54,7 +53,50 @@ public sealed class SharePointHelper
         }
         catch (Exception exception)
         {
-            throw _exceptionHelper.CreateWrappedException(exception, $"ªÒ»° SharePoint »’÷æŒƒº˛¡–±Ì[{folderPath}]");
+            throw _exceptionHelper.CreateWrappedException(exception, $"Ëé∑Âèñ SharePoint Êó•ÂøóÊñá‰ª∂ÂàóË°®[{folderPath}]");
+        }
+    }
+
+    public void UploadFile(string folderPath, string fileName, Stream contentStream, bool overwrite = true)
+    {
+        try
+        {
+            var target = ResolveTarget(folderPath);
+            using var context = CreateClientContext(target.Location.SiteUrl);
+            var folder = context.Web.GetFolderByServerRelativeUrl(target.ServerRelativePath);
+            context.Load(folder);
+            context.ExecuteQuery();
+
+            using var memoryStream = new MemoryStream();
+            contentStream.CopyTo(memoryStream);
+
+            var creationInfo = new FileCreationInformation
+            {
+                Content = memoryStream.ToArray(),
+                Overwrite = overwrite,
+                Url = fileName
+            };
+
+            folder.Files.Add(creationInfo);
+            context.ExecuteQuery();
+
+            _logHelper.LogAudit("UploadFile", $"Folder={target.ServerRelativePath}; FileName={fileName}", source: nameof(SharePointHelper));
+        }
+        catch (Exception exception)
+        {
+            throw _exceptionHelper.CreateWrappedException(exception, $"‰∏ä‰º† SharePoint ÂÆ°ËÆ°ÁªìÊûú[{folderPath}/{fileName}]");
+        }
+    }
+
+    public void ValidateWindowsCredential()
+    {
+        try
+        {
+            _ = ResolveCredentials();
+        }
+        catch (Exception exception)
+        {
+            throw _exceptionHelper.CreateWrappedException(exception, "Ê†°È™å Windows Âá≠ÊçÆ");
         }
     }
 
@@ -77,7 +119,7 @@ public sealed class SharePointHelper
         }
         catch (Exception exception)
         {
-            throw _exceptionHelper.CreateWrappedException(exception, $"∂¡»° SharePoint »’÷æƒ⁄»›[{filePath}]");
+            throw _exceptionHelper.CreateWrappedException(exception, $"ËØªÂèñ SharePoint Êó•ÂøóÂÜÖÂÆπ[{filePath}]");
         }
     }
 
@@ -104,7 +146,7 @@ public sealed class SharePointHelper
         }
         catch (Exception exception)
         {
-            throw _exceptionHelper.CreateWrappedException(exception, $"–£—È SharePoint »®œﬁ[{folderPath}]");
+            throw _exceptionHelper.CreateWrappedException(exception, $"Ê†°È™å SharePoint ÊùÉÈôê[{folderPath}]");
         }
     }
 
@@ -128,36 +170,45 @@ public sealed class SharePointHelper
 
     private ICredentials ResolveCredentials()
     {
+        var config = _configHelper.GetConfig();
+
         if (_cachedCredentials is not null)
         {
             return _cachedCredentials;
         }
 
-        if (!_config.WindowsCredential.UseWindowsCredential)
+        if (!config.WindowsCredential.UseWindowsCredential)
         {
             _cachedCredentials = CredentialCache.DefaultNetworkCredentials;
             return _cachedCredentials;
         }
 
-        var credentialName = _config.WindowsCredential.WindowsCredentialName;
+        var credentialName = config.WindowsCredential.WindowsCredentialName;
         if (string.IsNullOrWhiteSpace(credentialName))
         {
-            throw new InvalidOperationException("WindowsCredentialName Œ¥‘⁄≈‰÷√Œƒº˛÷–…Ë÷√°£");
+            throw new WindowsCredentialNotFoundException("<empty>");
         }
 
         var credential = WindowsCredentialReader.Read(credentialName);
+        if (string.IsNullOrWhiteSpace(credential.UserName) || string.IsNullOrWhiteSpace(credential.Password))
+        {
+            throw new WindowsCredentialInvalidException(credentialName);
+        }
+
         _cachedCredentials = credential.ToNetworkCredential();
         return _cachedCredentials;
     }
 
     private ResolvedSharePointTarget ResolveTarget(string inputPath)
     {
+        var config = _configHelper.GetConfig();
+
         if (string.IsNullOrWhiteSpace(inputPath))
         {
-            throw new ArgumentException("SharePoint ¬∑æ∂≤ªƒ‹Œ™ø’°£", nameof(inputPath));
+            throw new ArgumentException("SharePoint Ë∑ØÂæÑ‰∏çËÉΩ‰∏∫Á©∫„ÄÇ", nameof(inputPath));
         }
 
-        var matchedByOwner = _config.SharePointLocations.FirstOrDefault(location =>
+        var matchedByOwner = config.SharePointLocations.FirstOrDefault(location =>
             string.Equals(location.OwnerName, inputPath, StringComparison.OrdinalIgnoreCase));
 
         if (matchedByOwner is not null)
@@ -168,27 +219,27 @@ public sealed class SharePointHelper
         if (Uri.TryCreate(inputPath, UriKind.Absolute, out var absoluteUri))
         {
             ValidateHttps(absoluteUri.ToString());
-            var matchedLocation = _config.SharePointLocations.FirstOrDefault(location =>
+            var matchedLocation = config.SharePointLocations.FirstOrDefault(location =>
                 inputPath.StartsWith(location.SiteUrl, StringComparison.OrdinalIgnoreCase))
-                ?? _config.SharePointLocations.FirstOrDefault(location =>
+                ?? config.SharePointLocations.FirstOrDefault(location =>
                     Uri.TryCreate(location.SiteUrl, UriKind.Absolute, out var siteUri)
                     && string.Equals(siteUri.Host, absoluteUri.Host, StringComparison.OrdinalIgnoreCase));
 
             if (matchedLocation is null)
             {
-                throw new InvalidOperationException($"Œ¥‘⁄≈‰÷√÷–’“µΩ”Î¬∑æ∂∆•≈‰µƒ SharePoint ’æµ„£∫{inputPath}");
+                throw new InvalidOperationException($"Êú™Âú®ÈÖçÁΩÆ‰∏≠ÊâæÂà∞‰∏éË∑ØÂæÑÂåπÈÖçÁöÑ SharePoint Á´ôÁÇπÔºö{inputPath}");
             }
 
             return new ResolvedSharePointTarget(matchedLocation, absoluteUri.AbsolutePath);
         }
 
-        var relativeMatch = _config.SharePointLocations.FirstOrDefault(location =>
+        var relativeMatch = config.SharePointLocations.FirstOrDefault(location =>
             string.Equals(NormalizeServerRelativePath(location.SiteUrl, location.LogFolderPath), NormalizeServerRelativePath(location.SiteUrl, inputPath), StringComparison.OrdinalIgnoreCase)
             || NormalizeServerRelativePath(location.SiteUrl, inputPath).StartsWith(NormalizeServerRelativePath(location.SiteUrl, location.LogFolderPath), StringComparison.OrdinalIgnoreCase));
 
         if (relativeMatch is null)
         {
-            throw new InvalidOperationException($"Œ¥‘⁄≈‰÷√÷–’“µΩ”Î¬∑æ∂∆•≈‰µƒ SharePoint ƒø¬º£∫{inputPath}");
+            throw new InvalidOperationException($"Êú™Âú®ÈÖçÁΩÆ‰∏≠ÊâæÂà∞‰∏éË∑ØÂæÑÂåπÈÖçÁöÑ SharePoint ÁõÆÂΩïÔºö{inputPath}");
         }
 
         return new ResolvedSharePointTarget(relativeMatch, NormalizeServerRelativePath(relativeMatch.SiteUrl, inputPath));
@@ -226,7 +277,7 @@ public sealed class SharePointHelper
             "delete" => PermissionKind.DeleteListItems,
             "approve" => PermissionKind.ApproveItems,
             "fullcontrol" or "fullmask" or "admin" => PermissionKind.FullMask,
-            _ => throw new ArgumentOutOfRangeException(nameof(permissionType), $"≤ª÷ß≥÷µƒ»®œﬁ¿‡–Õ£∫{permissionType}")
+            _ => throw new ArgumentOutOfRangeException(nameof(permissionType), $"‰∏çÊîØÊåÅÁöÑÊùÉÈôêÁ±ªÂûãÔºö{permissionType}")
         };
     }
 
@@ -234,7 +285,7 @@ public sealed class SharePointHelper
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException($"SharePoint µÿ÷∑±ÿ–Î π”√ HTTPS£∫{url}");
+            throw new InvalidOperationException($"SharePoint Âú∞ÂùÄÂøÖÈ°ª‰ΩøÁî® HTTPSÔºö{url}");
         }
     }
 
@@ -250,7 +301,7 @@ internal static class WindowsCredentialReader
     {
         if (!OperatingSystem.IsWindows())
         {
-            throw new PlatformNotSupportedException("Windows ∆ææ›∂¡»°Ωˆ÷ß≥÷ Windows ∆ΩÃ®°£");
+            throw new PlatformNotSupportedException("Windows Âá≠ÊçÆËØªÂèñ‰ªÖÊîØÊåÅ Windows Âπ≥Âè∞„ÄÇ");
         }
 
         IntPtr credentialPointer = IntPtr.Zero;
@@ -259,7 +310,7 @@ internal static class WindowsCredentialReader
             if (!CredRead(targetName, GenericCredentialType, 0, out credentialPointer)
                 && !CredRead(targetName, DomainPasswordCredentialType, 0, out credentialPointer))
             {
-                throw new InvalidOperationException($"Œ¥’“µΩ√˚≥∆Œ™ {targetName} µƒ Windows ∆ææ›°£");
+                throw new WindowsCredentialNotFoundException(targetName);
             }
 
             var nativeCredential = Marshal.PtrToStructure<NativeCredential>(credentialPointer);

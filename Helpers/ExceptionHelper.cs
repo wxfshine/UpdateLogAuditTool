@@ -1,14 +1,15 @@
-using System.Net;
+ï»¿using System.Net;
 using Microsoft.SharePoint.Client;
+using UpdateLogAuditTool.Abstractions;
 using UpdateLogAuditTool.Models;
 
 namespace UpdateLogAuditTool.Helpers;
 
-public sealed class ExceptionHelper
+public sealed class ExceptionHelper : IExceptionHelper
 {
-    private readonly LogHelper _logHelper;
+    private readonly ILogHelper _logHelper;
 
-    public ExceptionHelper(LogHelper logHelper)
+    public ExceptionHelper(ILogHelper logHelper)
     {
         _logHelper = logHelper;
     }
@@ -17,10 +18,10 @@ public sealed class ExceptionHelper
     {
         var severity = Classify(exception);
         var message = severity == ExceptionSeverity.Recoverable
-            ? $"¼ì²âµ½¿É»Ö¸´Òì³££º{exception.Message}"
-            : $"¼ì²âµ½²»¿É»Ö¸´Òì³££º{exception.Message}";
+            ? $"æ£€æµ‹åˆ°å¯æ¢å¤å¼‚å¸¸ï¼š{exception.Message}"
+            : $"æ£€æµ‹åˆ°ä¸å¯æ¢å¤å¼‚å¸¸ï¼š{exception.Message}";
 
-        _logHelper.LogError($"{context} Ê§°Ü¡£{message}", exception, nameof(ExceptionHelper));
+        _logHelper.LogError($"{context} å¤±è´¥ã€‚{message}", exception, nameof(ExceptionHelper));
 
         return new ExceptionHandlingResult
         {
@@ -36,8 +37,8 @@ public sealed class ExceptionHelper
     {
         var result = Handle(exception, context);
         return result.Severity == ExceptionSeverity.Recoverable
-            ? new InvalidOperationException($"{context} ·¢Éú¿É»Ö¸´Òì³££¬ÇëÉÔºóÖØÊÔ¡£", exception)
-            : new UnauthorizedAccessException($"{context} Ê§°Ü£¬µ±Ç°ÕËºÅÈ¨ÏŞ²»×ã»ò·ÃÎÊ±»¾Ü¾ø¡£", exception);
+            ? new InvalidOperationException($"{context} å‘ç”Ÿå¯æ¢å¤å¼‚å¸¸ï¼Œè¯·ç¨åé‡è¯•ã€‚", exception)
+            : new UnauthorizedAccessException($"{context} å¤±è´¥ï¼Œå½“å‰è´¦å·æƒé™ä¸è¶³æˆ–è®¿é—®è¢«æ‹’ç»ã€‚", exception);
     }
 
     private static ExceptionSeverity Classify(Exception exception)
@@ -52,12 +53,17 @@ public sealed class ExceptionHelper
             return ExceptionSeverity.Recoverable;
         }
 
-        if (exception is ClientRequestException && ContainsAny(exception.Message, "credential", "credentials", "Æ¾¾İ", "network", "timeout", "Ô¶³Ì·şÎñÆ÷"))
+        if (exception is WindowsCredentialNotFoundException or WindowsCredentialInvalidException)
         {
             return ExceptionSeverity.Recoverable;
         }
 
-        if (ContainsAny(exception.Message, "401", "invalid credential", "credentials", "Æ¾¾İÎŞĞ§", "ÍøÂç", "network", "timeout", "temporarily", "ÔİÊ±"))
+        if (exception is ClientRequestException && ContainsAny(exception.Message, "credential", "credentials", "å‡­æ®", "network", "timeout", "è¿œç¨‹æœåŠ¡å™¨"))
+        {
+            return ExceptionSeverity.Recoverable;
+        }
+
+        if (ContainsAny(exception.Message, "401", "invalid credential", "credentials", "å‡­æ®æ— æ•ˆ", "ç½‘ç»œ", "network", "timeout", "temporarily", "æš‚æ—¶"))
         {
             return ExceptionSeverity.Recoverable;
         }
@@ -69,7 +75,7 @@ public sealed class ExceptionHelper
     {
         return exception is UnauthorizedAccessException
             || exception is ServerUnauthorizedAccessException
-            || ContainsAny(exception.Message, "403", "forbidden", "access denied", "È¨ÏŞ²»×ã", "¾Ü¾ø·ÃÎÊ");
+            || ContainsAny(exception.Message, "403", "forbidden", "access denied", "æƒé™ä¸è¶³", "æ‹’ç»è®¿é—®");
     }
 
     private static bool ContainsAny(string input, params string[] keywords)

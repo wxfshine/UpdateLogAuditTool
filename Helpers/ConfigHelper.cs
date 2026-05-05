@@ -1,10 +1,11 @@
-using Newtonsoft.Json;
+ï»¿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using UpdateLogAuditTool.Abstractions;
 using UpdateLogAuditTool.Models;
 
 namespace UpdateLogAuditTool.Helpers;
 
-public sealed class ConfigHelper
+public sealed class ConfigHelper : IConfigHelper
 {
     private const string ConfigFileName = "AuditToolConfig.config.json";
     private const string ResourceFolderName = "resources";
@@ -27,6 +28,11 @@ public sealed class ConfigHelper
 
     public AuditToolConfig LoadConfiguration(bool forceReload = false)
     {
+        if (!forceReload && ShouldReloadConfiguration())
+        {
+            forceReload = true;
+        }
+
         if (!forceReload && _config is not null)
         {
             return _config;
@@ -34,7 +40,7 @@ public sealed class ConfigHelper
 
         if (!File.Exists(_configPath))
         {
-            throw new FileNotFoundException($"Î´ÕÒµ½ÅäÖÃÎÄ¼þ£º{_configPath}");
+            throw new FileNotFoundException($"æœªæ‰¾åˆ°é…ç½®æ–‡ä»¶ï¼š{_configPath}");
         }
 
         var json = File.ReadAllText(_configPath);
@@ -42,11 +48,12 @@ public sealed class ConfigHelper
 
         if (config is null)
         {
-            throw new InvalidOperationException("ÅäÖÃÎÄ¼þÄÚÈÝÎÞÐ§£¬ÎÞ·¨·´ÐòÁÐ»¯Îª AuditToolConfig¡£");
+            throw new InvalidOperationException("é…ç½®æ–‡ä»¶å†…å®¹æ— æ•ˆï¼Œæ— æ³•ååºåˆ—åŒ–ä¸º AuditToolConfigã€‚");
         }
 
         _config = config;
         _configRoot = JObject.Parse(json);
+        _lastWriteTime = File.GetLastWriteTimeUtc(_configPath);
         return _config;
     }
 
@@ -76,6 +83,24 @@ public sealed class ConfigHelper
     public string GetWindowsCredentialName()
     {
         return GetConfig().WindowsCredential.WindowsCredentialName;
+    }
+
+    private DateTime _lastWriteTime;
+
+    private bool ShouldReloadConfiguration()
+    {
+        if (_config is null || !File.Exists(_configPath))
+        {
+            return true;
+        }
+
+        var config = _config;
+        if (!config.ApplicationOptions.ConfigAutoReload)
+        {
+            return false;
+        }
+
+        return File.GetLastWriteTimeUtc(_configPath) > _lastWriteTime;
     }
 
     private JToken? FindToken(string key)

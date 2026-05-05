@@ -1,10 +1,11 @@
-using System.Security.Cryptography;
+ï»¿using System.Security.Cryptography;
 using System.Text;
+using UpdateLogAuditTool.Abstractions;
 using UpdateLogAuditTool.Models;
 
 namespace UpdateLogAuditTool.Helpers;
 
-public sealed class EncryptionHelper
+public sealed class EncryptionHelper : IEncryptionHelper
 {
     private readonly EncryptionOptions _encryptionOptions;
 
@@ -52,7 +53,7 @@ public sealed class EncryptionHelper
     {
         if (string.IsNullOrWhiteSpace(_encryptionOptions.Key) || string.IsNullOrWhiteSpace(_encryptionOptions.IV))
         {
-            throw new InvalidOperationException("AES ÃÜÔ¿»ò IV Î´ÔÚÅäÖÃÎÄ¼şÖĞÉèÖÃ¡£");
+            throw new InvalidOperationException("AES å¯†é’¥æˆ– IV æœªåœ¨é…ç½®æ–‡ä»¶ä¸­è®¾ç½®ã€‚");
         }
 
         var aes = Aes.Create();

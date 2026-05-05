@@ -1,9 +1,10 @@
-using System.Text;
+﻿using System.Text;
+using UpdateLogAuditTool.Abstractions;
 using UpdateLogAuditTool.Models;
 
 namespace UpdateLogAuditTool.Helpers;
 
-public sealed class LogHelper
+public sealed class LogHelper : ILogHelper
 {
     private const string DefaultLogRootPath = @"C:\UpdateLogAudit\Logs";
     private static readonly object SyncRoot = new();
